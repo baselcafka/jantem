@@ -131,7 +131,8 @@ function resultHtml(entry) {
   const dl = `https://drive.google.com/uc?export=download&id=${v.id}`;
   return `
     <div class="preview">
-      <img src="${img}" alt="آخر فريم من الفيديو" loading="lazy">
+      <img src="${img}" alt="آخر فريم من الفيديو" loading="lazy"
+           onerror="this.closest('.preview').classList.add('noimg');this.remove()">
       <span class="badge">جاهز · Ready</span>
     </div>
     <a class="dl" href="${dl}" target="_blank" rel="noopener">⤓ حمّل الفيديو · Download</a>

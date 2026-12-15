@@ -1,9 +1,7 @@
 name: jantem-poll
 
 on:
-  schedule:
-    - cron: '*/5 * * * *'
-  workflow_dispatch:
+  workflow_dispatch:   # manual only: jantem-watch (engine repo) is the automatic trigger
 
 permissions:
   contents: read

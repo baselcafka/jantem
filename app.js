@@ -127,12 +127,10 @@ function resultHtml(entry) {
   const v = (entry.files || []).find((f) => f.kind === 'video');
   const t = (entry.files || []).find((f) => f.kind === 'thumb');
   if (!v) return '';
-  const img = `https://drive.google.com/thumbnail?id=${(t || v).id}&sz=w800`;
   const dl = `https://drive.google.com/uc?export=download&id=${v.id}`;
   return `
-    <div class="preview">
-      <img src="${img}" alt="آخر فريم من الفيديو" loading="lazy"
-           onerror="this.closest('.preview').classList.add('noimg');this.remove()">
+    <div class="preview noimg" id="pv">
+      <img id="pv-img" alt="آخر فريم من الفيديو" hidden>
       <span class="badge">جاهز · Ready</span>
     </div>
     <a class="dl" href="${dl}" target="_blank" rel="noopener">⤓ حمّل الفيديو · Download</a>
@@ -150,10 +148,29 @@ function emptyHtml() {
     <small>اضغط «ارفع فيديو» فوق واختار فيديو من موبايلك.<br>No videos yet — tap Upload and pick one.</small>
   </div>`;
 }
+async function loadPreview(thumbId) {
+  const box = document.getElementById('pv');
+  const img = document.getElementById('pv-img');
+  if (!box || !img || !state.token) return;
+  try {
+    const r = await fetch(`https://www.googleapis.com/drive/v3/files/${thumbId}?alt=media`,
+      { headers: { Authorization: 'Bearer ' + state.token } });
+    if (!r.ok) return;
+    const blob = await r.blob();
+    img.onload = () => { img.hidden = false; box.classList.remove('noimg'); };
+    img.src = URL.createObjectURL(blob);
+  } catch (e) { /* keep the placeholder */ }
+}
+
 function renderResult(job) {
   const box = $('result');
   const entry = job.last || (job.state === 'done' && job.files ? job : null);
   box.innerHTML = entry && (entry.files || []).length ? resultHtml(entry) : emptyHtml();
+  if (entry && (entry.files || []).length) {
+    const t = (entry.files || []).find((f) => f.kind === 'thumb') ||
+              (entry.files || []).find((f) => f.kind === 'video');
+    if (t) loadPreview(t.id);
+  }
   const past = (job.history || []).filter((h) => h && h.finished &&
     !(entry && h.finished === entry.finished));
   const card = $('history-card');

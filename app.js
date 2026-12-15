@@ -27,6 +27,7 @@ function options() {
     cut: $('o-cut').checked,
     clean: $('o-clean').checked,
     captions: $('o-captions').checked,
+    fillers: $('o-fillers').checked,
     palette: state.palette,
     style: state.style,
     format: state.format,

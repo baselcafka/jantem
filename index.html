@@ -24,8 +24,10 @@
   </section>
 
   <section class="card" id="upload-card">
-    <button id="add" class="primary big"><span class="plus">+</span> اختار فيديو من موبايلك</button>
-    <input id="file" class="sr-only" type="file" accept="video/*">
+    <div class="pickwrap">
+      <button id="add" class="primary big"><span class="plus">+</span> اختار فيديو من موبايلك</button>
+      <input id="file" type="file" accept="video/*" aria-label="اختار فيديو من موبايلك">
+    </div>
     <div id="up-progress" class="bar hidden"><div id="up-fill" class="fill"></div></div>
     <div id="up-note" class="note"></div>
 

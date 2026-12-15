@@ -84,3 +84,11 @@ input[type=text]:focus{outline:none;border-color:var(--gold)}
 .pickwrap input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;
   cursor:pointer;font-size:100px}
 .jobname{unicode-bidi:plaintext}
+
+.linklike.small{font-size:.82rem;padding:2px 8px}
+.hitem{display:flex;justify-content:space-between;gap:10px;align-items:baseline;
+  padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.hitem:last-child{border-bottom:0}
+.hitem a{color:#E8D9B5;text-decoration:none}
+.hitem .note{white-space:nowrap;opacity:.65;font-size:.8rem}
+.chips{flex-wrap:wrap}

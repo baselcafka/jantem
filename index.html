@@ -65,6 +65,41 @@
         </div>
       </div>
       <div class="opt col">
+        <label>المقاس <small>للريلز والشورتس</small></label>
+        <div class="chips" id="format-chips">
+          <button class="chip" data-format="original">زي الفيديو</button>
+          <button class="chip" data-format="vertical">9:16 ريلز</button>
+          <button class="chip" data-format="square">مربع</button>
+        </div>
+      </div>
+      <div class="opt col">
+        <label>شكل القطع <small>بين المشاهد</small></label>
+        <div class="chips" id="trans-chips">
+          <button class="chip" data-trans="hard">عادي</button>
+          <button class="chip" data-trans="fade">انتقال ناعم</button>
+          <button class="chip" data-trans="punch">زوم يخفي القفزة</button>
+        </div>
+      </div>
+      <div class="opt col">
+        <label>قوة القص <small>قد إيه يشيل السكوت</small></label>
+        <div class="chips" id="cut-chips">
+          <button class="chip" data-cut="light">خفيف</button>
+          <button class="chip" data-cut="normal">متوسط</button>
+          <button class="chip" data-cut="strong">قوي</button>
+        </div>
+      </div>
+      <div class="opt col">
+        <label>السرعة <small id="speed-val">عادي</small></label>
+        <input type="range" id="o-speed" min="90" max="125" step="5" value="100">
+      </div>
+      <div class="opt col">
+        <label>الجودة <small>عالي أبطأ وأنضف</small></label>
+        <div class="chips" id="quality-chips">
+          <button class="chip" data-quality="normal">عادي</button>
+          <button class="chip" data-quality="high">عالي</button>
+        </div>
+      </div>
+      <div class="opt col">
         <label>الإضاءة واللون <small id="grade-val">متوسط</small></label>
         <input type="range" id="o-grade" min="0" max="100" value="55">
       </div>
@@ -84,8 +119,13 @@
   </section>
 
   <section class="card">
-    <div class="row"><span class="label">آخر نتيجة</span></div>
+    <div class="row"><span class="label">آخر نتيجة</span><button id="refresh" class="linklike small">تحديث</button></div>
     <div id="result" class="result empty">لسه مفيش فيديو خلص.</div>
+  </section>
+
+  <section class="card" id="history-card" hidden>
+    <div class="row"><span class="label">اللي عملته قبل كده</span></div>
+    <div id="history" class="result"></div>
   </section>
 
   <section class="card small">

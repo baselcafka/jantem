@@ -119,7 +119,7 @@ function renderSteps(job) {
 function statChips(entry) {
   const out = [];
   const c = entry.cuts || {};
-  if (c.removed_seconds) out.push(`<span class="stat">اتشال <b>${Math.round(c.removed_seconds)}</b>ث</span>`);
+  if (Math.round(c.removed_seconds || 0) > 0) out.push(`<span class="stat">اتشال <b>${Math.round(c.removed_seconds)}</b>ث</span>`);
   if (entry.captions) out.push(`<span class="stat">ترجمة <b>${entry.captions}</b></span>`);
   if (entry.elapsed) out.push(`<span class="stat"><b>${Math.round(entry.elapsed)}</b>ث معالجة</span>`);
   if (entry.frame) out.push(`<span class="stat"><b>${entry.frame.width}×${entry.frame.height}</b></span>`);

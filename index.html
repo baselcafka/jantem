@@ -3,142 +3,198 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>جانتم — محرر فيديو تلقائي</title>
-<meta name="theme-color" content="#0B0908">
+<meta name="theme-color" content="#0A0A0B">
+<title>جانتم · Jantem — محرر فيديو تلقائي</title>
+<meta name="description" content="ارفع الفيديو، وخده متعدل: قص ذكي، صوت نضيف، ترجمة عربي، جرادينج، وثمبنيل. مجاني بالكامل.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="styles.css?v=6">
-<script src="https://accounts.google.com/gsi/client" async defer></script>
+<link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
-<header class="top">
-  <div class="brand"><span class="mark">ج</span><span class="name">جانتم</span></div>
-  <button id="install" class="ghost" hidden>ثبّت</button>
+<div class="glow" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">ج</span>
+    <span class="names">
+      <b>جانتم</b>
+      <small>JANTEM</small>
+    </span>
+  </div>
+  <button id="install" class="ghost small" hidden>ثبّت · Install</button>
 </header>
 
-<main>
+<main class="wrap">
+
   <section class="hero">
     <h1>ارفع الفيديو وخده متعدل</h1>
-    <p class="sub">قص ذكي، تنقية صوت، ترجمة عربي، جرادينج، وثمبنيل. كله لوحده، وكله مجاني.</p>
+    <p class="sub">قص ذكي، صوت نضيف، ترجمة عربي، جرادينج، وثمبنيل — كله لوحده، وكله مجاني.</p>
+    <p class="sub en">One upload in. One edited video out. Free, no paid API.</p>
   </section>
 
   <section class="card" id="upload-card">
     <div class="pickwrap">
-      <button id="add" class="primary big"><span class="plus">+</span> اختار فيديو من موبايلك</button>
-      <input id="file" type="file" accept="video/*" aria-label="اختار فيديو من موبايلك">
+      <button id="add" class="primary big">
+        <span class="ico" aria-hidden="true">＋</span>
+        <span class="lbl">
+          <b id="add-ar">اربط درايف الأول</b>
+          <small id="add-en">Connect Google Drive</small>
+        </span>
+      </button>
+      <input id="file" type="file" accept="video/*" aria-label="اختار فيديو · Choose a video">
     </div>
+    <p class="hint" id="auth-hint">مرة واحدة بس: توصل درايف بتاعك، وبعدها الرفع بيشتغل بضغطة.</p>
     <div id="up-progress" class="bar hidden"><div id="up-fill" class="fill"></div></div>
-    <div id="up-note" class="note"></div>
+    <p id="up-note" class="note"></p>
 
-    <button id="opts-toggle" class="linklike">الإعدادات <span id="opts-arrow">▾</span></button>
+    <button id="opts-toggle" class="linklike">
+      <span>الإعدادات · Settings</span><span id="opts-arrow">▾</span>
+    </button>
 
     <div id="opts" class="opts hidden">
-      <div class="opt">
-        <label>القص الذكي <small>يشيل السكوت وتكرار الكلام</small></label>
-        <label class="switch"><input type="checkbox" id="o-cut" checked><span></span></label>
-      </div>
-      <div class="opt">
-        <label>تنقية الصوت <small>rnnoise + تسوية مستوى</small></label>
-        <label class="switch"><input type="checkbox" id="o-clean" checked><span></span></label>
-      </div>
-      <div class="opt">
-        <label>الترجمة العربي <small>محروقة على الفيديو</small></label>
-        <label class="switch"><input type="checkbox" id="o-captions" checked><span></span></label>
-      </div>
-      <div class="opt col">
-        <label>ألوان الترجمة</label>
-        <div class="chips" id="palette-chips">
-          <button class="chip" data-palette="brand"><i style="background:#C9A227"></i>أسود وكافي</button>
-          <button class="chip" data-palette="coffee"><i style="background:#6F4E37"></i>كافي</button>
-          <button class="chip" data-palette="midnight"><i style="background:#7FB2FF"></i>ليلي</button>
-          <button class="chip" data-palette="bold"><i style="background:#FFD84D"></i>قوي</button>
-          <button class="chip" data-palette="light"><i style="background:#F3EAE0"></i>فاتح</button>
+
+      <div class="group">
+        <div class="gtitle">القص · Cut</div>
+        <div class="opt">
+          <div class="lbl"><b>قص ذكي</b><small>يشيل السكوت وتكرار الكلام · Smart cut</small></div>
+          <label class="switch"><input type="checkbox" id="o-cut" checked><i></i></label>
+        </div>
+        <div class="opt col">
+          <div class="lbl"><b>قوة القص</b><small>Cut strength</small></div>
+          <div class="seg" id="cut-chips">
+            <button data-cut="light">خفيف<small>Light</small></button>
+            <button data-cut="normal">متوسط<small>Balanced</small></button>
+            <button data-cut="strong">قوي<small>Aggressive</small></button>
+          </div>
+        </div>
+        <div class="opt">
+          <div class="lbl"><b>الكلام المحشو</b><small>امم ومم · Fillers</small></div>
+          <label class="switch"><input type="checkbox" id="o-fillers"><i></i></label>
+        </div>
+        <div class="opt col">
+          <div class="lbl"><b>شكل القطع</b><small>Transitions</small></div>
+          <div class="seg" id="trans-chips">
+            <button data-trans="hard">عادي<small>Hard</small></button>
+            <button data-trans="fade">ناعم<small>Fade</small></button>
+            <button data-trans="punch">زوم<small>Punch</small></button>
+          </div>
         </div>
       </div>
-      <div class="opt col">
-        <label>شكل الترجمة</label>
-        <div class="chips" id="style-chips">
-          <button class="chip" data-style="clean">نظيف</button>
-          <button class="chip" data-style="bar">شريط</button>
-          <button class="chip" data-style="chip">شعار فوق</button>
+
+      <div class="group">
+        <div class="gtitle">الصوت · Audio</div>
+        <div class="opt">
+          <div class="lbl"><b>تنقية الصوت</b><small>تشيل الدوشة · Noise removal</small></div>
+          <label class="switch"><input type="checkbox" id="o-clean" checked><i></i></label>
+        </div>
+        <div class="opt col">
+          <div class="lbl"><b>قوة التنقية</b><small>Cleanup strength</small></div>
+          <div class="seg" id="audio-chips">
+            <button data-audio="soft">ناعم<small>Soft</small></button>
+            <button data-audio="normal">متوازن<small>Balanced</small></button>
+            <button data-audio="strong">قوي<small>Strong</small></button>
+          </div>
+        </div>
+        <div class="opt col">
+          <div class="lbl"><b>السرعة</b><small id="speed-val">عادي · 1.0×</small></div>
+          <input type="range" id="o-speed" min="90" max="125" step="5" value="100">
         </div>
       </div>
-      <div class="opt">
-        <label>الكلام المحشو <small>امم ومم وآآ</small></label>
-        <label class="switch"><input type="checkbox" id="o-fillers"><span></span></label>
-      </div>
-      <div class="opt col">
-        <label>المقاس <small>للريلز والشورتس</small></label>
-        <div class="chips" id="format-chips">
-          <button class="chip" data-format="original">زي الفيديو</button>
-          <button class="chip" data-format="vertical">9:16 ريلز</button>
-          <button class="chip" data-format="square">مربع</button>
+
+      <div class="group">
+        <div class="gtitle">الصورة · Picture</div>
+        <div class="opt col">
+          <div class="lbl"><b>المقاس</b><small>Frame size</small></div>
+          <div class="seg" id="format-chips">
+            <button data-format="original">زي الفيديو<small>Original</small></button>
+            <button data-format="vertical">9:16<small>Reels</small></button>
+            <button data-format="square">مربع<small>Square</small></button>
+          </div>
+        </div>
+        <div class="opt col">
+          <div class="lbl"><b>الإضاءة واللون</b><small id="grade-val">متوسط · Balanced</small></div>
+          <input type="range" id="o-grade" min="0" max="100" value="55">
+        </div>
+        <div class="opt col">
+          <div class="lbl"><b>الجودة</b><small>Export quality</small></div>
+          <div class="seg" id="quality-chips">
+            <button data-quality="normal">عادي<small>Fast</small></button>
+            <button data-quality="high">عالي<small>High</small></button>
+          </div>
         </div>
       </div>
-      <div class="opt col">
-        <label>شكل القطع <small>بين المشاهد</small></label>
-        <div class="chips" id="trans-chips">
-          <button class="chip" data-trans="hard">عادي</button>
-          <button class="chip" data-trans="fade">انتقال ناعم</button>
-          <button class="chip" data-trans="punch">زوم يخفي القفزة</button>
+
+      <div class="group">
+        <div class="gtitle">الترجمة · Subtitles</div>
+        <div class="opt">
+          <div class="lbl"><b>ترجمة عربي</b><small>محروقة على الفيديو · Burned in</small></div>
+          <label class="switch"><input type="checkbox" id="o-captions" checked><i></i></label>
+        </div>
+        <div class="opt col">
+          <div class="lbl"><b>الألوان</b><small>Palette</small></div>
+          <div class="seg wrap" id="palette-chips">
+            <button data-palette="brand"><i class="sw" style="background:#C9A227"></i>أسود وكافي<small>Black &amp; gold</small></button>
+            <button data-palette="coffee"><i class="sw" style="background:#6F4E37"></i>كافي<small>Coffee</small></button>
+            <button data-palette="midnight"><i class="sw" style="background:#7FB2FF"></i>ليلي<small>Midnight</small></button>
+            <button data-palette="bold"><i class="sw" style="background:#FFD84D"></i>قوي<small>Bold</small></button>
+            <button data-palette="light"><i class="sw" style="background:#F3EAE0"></i>فاتح<small>Light</small></button>
+          </div>
+        </div>
+        <div class="opt col">
+          <div class="lbl"><b>الشكل</b><small>Caption style</small></div>
+          <div class="seg" id="style-chips">
+            <button data-style="clean">نظيف<small>Clean</small></button>
+            <button data-style="bar">شريط<small>Bar</small></button>
+            <button data-style="chip">شعار<small>Badge</small></button>
+          </div>
         </div>
       </div>
-      <div class="opt col">
-        <label>قوة القص <small>قد إيه يشيل السكوت</small></label>
-        <div class="chips" id="cut-chips">
-          <button class="chip" data-cut="light">خفيف</button>
-          <button class="chip" data-cut="normal">متوسط</button>
-          <button class="chip" data-cut="strong">قوي</button>
+
+      <div class="group">
+        <div class="gtitle">الثمبنيل · Thumbnail</div>
+        <div class="opt col">
+          <div class="lbl"><b>الكلام على الصورة</b><small>Headline text drawn on the thumbnail</small></div>
+          <input type="text" id="o-thumb" placeholder="مثال: الحكاية اللي مكنتش متوقعها" maxlength="60">
+          <p class="hint">ده نص بيتكتب على الصورة، مش صورة مولّدة.</p>
         </div>
       </div>
-      <div class="opt col">
-        <label>السرعة <small id="speed-val">عادي</small></label>
-        <input type="range" id="o-speed" min="90" max="125" step="5" value="100">
-      </div>
-      <div class="opt col">
-        <label>الجودة <small>عالي أبطأ وأنضف</small></label>
-        <div class="chips" id="quality-chips">
-          <button class="chip" data-quality="normal">عادي</button>
-          <button class="chip" data-quality="high">عالي</button>
-        </div>
-      </div>
-      <div class="opt col">
-        <label>الإضاءة واللون <small id="grade-val">متوسط</small></label>
-        <input type="range" id="o-grade" min="0" max="100" value="55">
-      </div>
-      <div class="opt col">
-        <label>كلام الثمبنيل <small>اللي هيتكتب على الصورة</small></label>
-        <input type="text" id="o-thumb" placeholder="مثال: الحكاية اللي مكنتش متوقعها" maxlength="60">
-      </div>
+
     </div>
   </section>
 
   <section class="card" id="job-card">
-    <div class="row"><span class="label">الحالة</span><span id="state" class="pill idle">مستني فيديو</span></div>
+    <div class="row between">
+      <div class="row">
+        <span id="state" class="pill idle">مستني فيديو · Idle</span>
+      </div>
+      <span id="elapsed" class="mono muted"></span>
+    </div>
     <div id="job-name" class="jobname"></div>
     <div class="bar"><div id="bar-fill" class="fill"></div></div>
     <ol class="steps" id="steps"></ol>
-    <div id="job-note" class="note"></div>
+    <p id="job-note" class="note"></p>
   </section>
 
   <section class="card">
-    <div class="row"><span class="label">آخر نتيجة</span><button id="refresh" class="linklike small">تحديث</button></div>
-    <div id="result" class="result empty">لسه مفيش فيديو خلص.</div>
+    <div class="row between">
+      <span class="label">آخر نتيجة · Latest</span>
+      <button id="refresh" class="ghost small">تحديث · Refresh</button>
+    </div>
+    <div id="result" class="result empty">لسه مفيش فيديو خلص · Nothing yet.</div>
   </section>
 
   <section class="card" id="history-card" hidden>
-    <div class="row"><span class="label">اللي عملته قبل كده</span></div>
+    <div class="row between"><span class="label">اللي عملته قبل كده · History</span></div>
     <div id="history" class="result"></div>
   </section>
 
-  <section class="card small">
-    <div class="row"><span class="label">إزاي بيشتغل</span></div>
-    <p class="hint">الفيديو بيروح فولدر «جانتم - داخل» على درايف بتاعك. الموقع بيشوفه لوحده، يعدله على جيت هاب، ويرجع الناتج في «جانتم - خارج». مفيش أي حاجة مدفوعة.</p>
-  </section>
+  <footer class="foot">
+    <span>باسل كافكا · Basel Kafka</span>
+    <a href="https://github.com/baselcafka/jantem-engine" target="_blank" rel="noopener">الكود · Source</a>
+  </footer>
 </main>
 
-<footer>باسل كافكا · <a href="https://github.com/baselcafka/jantem-engine" target="_blank" rel="noopener">الكود</a></footer>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7" defer></script>
 </body>
 </html>

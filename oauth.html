@@ -1,17 +1,46 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>جانتم — ربط درايف</title>
-<link rel="stylesheet" href="styles.css"></head>
+<title>جانتم · Jantem — ربط درايف</title>
+<link rel="stylesheet" href="styles.css?v=7">
+</head>
 <body>
-<main><section class="card">
-<h1>ربط درايف</h1>
-<p class="sub">لو شفت كود تحت، انسخه وابعته. لو مفيش كود، يبقى الربط محصلش.</p>
-<pre id="code" style="white-space:pre-wrap;word-break:break-all;color:#C9A227;font-size:14px"></pre>
-</section></main>
+<div class="glow" aria-hidden="true"></div>
+<main class="wrap">
+  <section class="card" style="margin-top:22vh;text-align:center">
+    <h1 style="font-size:20px;margin:0 0 6px">بنجهز درايف بتاعك…</h1>
+    <p class="sub en" style="direction:ltr;color:#9C958A;font-size:13px;margin:0">
+      Connecting your Drive…
+    </p>
+    <p id="msg" class="note" style="margin-top:14px"></p>
+    <p><a id="back" href="./" style="color:#E8C766;font-weight:700;text-decoration:none">
+      رجوع للموقع · Back to Jantem</a></p>
+  </section>
+</main>
 <script>
-const p = new URLSearchParams(location.search);
-const c = p.get('code') || p.get('error') || 'NO_CODE';
-document.getElementById('code').textContent = c;
+(function () {
+  var KEY = 'jantem_token';
+  var hash = new URLSearchParams(location.hash.replace(/^#/, ''));
+  var qs = new URLSearchParams(location.search);
+  var token = hash.get('access_token') || qs.get('access_token');
+  var expires = hash.get('expires_in') || qs.get('expires_in');
+  var err = hash.get('error') || qs.get('error');
+  if (token) {
+    try {
+      sessionStorage.setItem(KEY, JSON.stringify({
+        token: token,
+        exp: Date.now() + (Number(expires) || 3600) * 1000
+      }));
+    } catch (e) { /* storage blocked */ }
+    location.replace('./');
+    return;
+  }
+  document.getElementById('msg').textContent = err
+    ? 'الربط مكملش (' + err + '). جرب تاني من الموقع.'
+    : 'مفيش توكن رجع من جوجل. جرب تاني من الموقع.';
+})();
 </script>
-</body></html>
+</body>
+</html>

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08080A">
-<title>جانتم · Jantem — محرر فيديو تلقائي</title>
-<meta name="description" content="ارفع الفيديو، وخده متعدل: قص ذكي، صوت نضيف، ترجمة عربي، جرادينج، وثمبنيل. مجاني بالكامل.">
+<title>مونتاج · Montage — محرر فيديو تلقائي</title>
+<meta name="description" content="ارفع فيديو، وطلع ريل رأسي متقطع بكابشن متحرك وزوم وجرافيكس. مجاني بالكامل.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -16,8 +16,8 @@
 
 <header class="bar">
   <div class="brand">
-    <span class="mark" aria-hidden="true">ج</span>
-    <span class="names"><b>جانتم</b><small>JANTEM</small></span>
+    <span class="mark" aria-hidden="true">م</span>
+    <span class="names"><b>مونتاج</b><small>MONTAGE</small></span>
   </div>
   <div class="bar-right">
     <span id="live" class="live idle"><i></i><span id="live-txt">جاهز · Ready</span></span>
@@ -82,12 +82,7 @@
           <span class="switch"><input type="checkbox" id="o-fillers"><i></i></span>
         </label>
         <div class="field">
-          <span class="fl">شكل القطع <small>Transitions</small></span>
-          <div class="seg" id="trans-chips">
-            <button data-trans="hard">عادي<small>Hard</small></button>
-            <button data-trans="fade">ناعم<small>Fade</small></button>
-            <button data-trans="punch">زوم<small>Punch</small></button>
-          </div>
+          
         </div>
       </div>
 
@@ -106,57 +101,10 @@
           </div>
         </div>
         <div class="field">
-          <span class="fl">السرعة <small>Speed</small><b id="speed-val" class="fv">1.0×</b></span>
-          <input type="range" id="o-speed" min="90" max="125" step="5" value="100">
-        </div>
-      </div>
-
-      <div class="group">
-        <div class="gt">الصورة <span>Picture</span></div>
-        <div class="field">
-          <span class="fl">المقاس <small>Frame</small></span>
-          <div class="seg" id="format-chips">
-            <button data-format="original">زي الفيديو<small>Original</small></button>
-            <button data-format="vertical">9:16<small>Reels</small></button>
-            <button data-format="square">مربع<small>Square</small></button>
-          </div>
+          
         </div>
         <div class="field">
-          <span class="fl">الإضاءة واللون <small>Grade</small><b id="grade-val" class="fv">Balanced</b></span>
-          <input type="range" id="o-grade" min="0" max="100" value="55">
-        </div>
-        <div class="field">
-          <span class="fl">الجودة <small>Quality</small></span>
-          <div class="seg" id="quality-chips">
-            <button data-quality="normal">عادي<small>Fast</small></button>
-            <button data-quality="high">عالي<small>High</small></button>
-          </div>
-        </div>
-      </div>
-
-      <div class="group">
-        <div class="gt">الترجمة <span>Subtitles</span></div>
-        <label class="row-line">
-          <span class="lbl"><b>ترجمة عربي</b><small>محروقة على الفيديو · Burned in</small></span>
-          <span class="switch"><input type="checkbox" id="o-captions" checked><i></i></span>
-        </label>
-        <div class="field">
-          <span class="fl">الألوان <small>Palette</small></span>
-          <div class="seg wrap" id="palette-chips">
-            <button data-palette="brand"><i class="sw" style="background:#C9A227"></i>أسود وكافي<small>Black &amp; gold</small></button>
-            <button data-palette="coffee"><i class="sw" style="background:#6F4E37"></i>كافي<small>Coffee</small></button>
-            <button data-palette="midnight"><i class="sw" style="background:#7FB2FF"></i>ليلي<small>Midnight</small></button>
-            <button data-palette="bold"><i class="sw" style="background:#FFD84D"></i>قوي<small>Bold</small></button>
-            <button data-palette="light"><i class="sw" style="background:#F3EAE0"></i>فاتح<small>Light</small></button>
-          </div>
-        </div>
-        <div class="field">
-          <span class="fl">الشكل <small>Style</small></span>
-          <div class="seg" id="style-chips">
-            <button data-style="clean">نظيف<small>Clean</small></button>
-            <button data-style="bar">شريط<small>Bar</small></button>
-            <button data-style="chip">شعار<small>Badge</small></button>
-          </div>
+          
         </div>
       </div>
 

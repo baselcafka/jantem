@@ -21,8 +21,7 @@ const STEPS = [
 
 const $ = (id) => document.getElementById(id);
 const state = {
-  palette: 'brand', style: 'clean', format: 'original', transition: 'hard',
-  cut: 'normal', quality: 'normal', audio: 'normal', speed: 1,
+  palette: 'brand', audio: 'normal', len: 90,
   busy: false, token: null, job: null,
 };
 
@@ -62,19 +61,15 @@ function paintAuth() {
 /* ---------------- options ---------------- */
 function options() {
   return {
-    cut: $('o-cut').checked,
+    mode: 'short',
+    cut: true,
     fillers: $('o-fillers').checked,
     clean: $('o-clean').checked,
-    captions: $('o-captions').checked,
+    captions: true,
     palette: state.palette,
-    style: state.style,
-    format: state.format,
-    transition: state.transition,
-    cut_strength: state.cut,
+    motion: $('o-motion') ? $('o-motion').checked : true,
     audio_strength: state.audio,
-    quality: state.quality,
-    speed: state.speed,
-    grade: Number($('o-grade').value) / 55,
+    max_seconds: state.len,
     thumb_text: $('o-thumb').value.trim(),
   };
 }
@@ -305,13 +300,13 @@ async function onPick(ev) {
 }
 
 /* ---------------- wiring ---------------- */
-function seg(id, attr, key) {
+function seg(id, attr, key, cast) {
   const box = $(id);
   if (!box) return;
   box.addEventListener('click', (e) => {
     const b = e.target.closest(`[data-${attr}]`);
     if (!b) return;
-    state[key] = b.dataset[attr];
+    state[key] = cast ? cast(b.dataset[attr]) : b.dataset[attr];
     box.querySelectorAll(`[data-${attr}]`).forEach((x) => x.classList.toggle('on', x === b));
   });
   const first = box.querySelector(`[data-${attr}]`);
@@ -331,21 +326,15 @@ function wire() {
   };
   seg('palette-chips', 'palette', 'palette');
   seg('style-chips', 'style', 'style');
-  seg('format-chips', 'format', 'format');
-  seg('trans-chips', 'trans', 'transition');
-  seg('cut-chips', 'cut', 'cut');
-  seg('quality-chips', 'quality', 'quality');
   seg('audio-chips', 'audio', 'audio');
-  const grade = () => {
-    const v = Number($('o-grade').value);
-    $('grade-val').textContent = v < 20 ? 'Off' : v < 45 ? 'Light' : v < 75 ? 'Balanced' : 'Strong';
+  seg('len-chips', 'len', 'len', (v) => Number(v));
+  const lenLabel = () => {
+    const el = document.getElementById('len-val');
+    if (el) el.textContent = state.len + 's';
   };
-  $('o-grade').oninput = grade; grade();
-  const speed = () => {
-    state.speed = Number($('o-speed').value) / 100;
-    $('speed-val').textContent = state.speed.toFixed(1) + '×';
-  };
-  $('o-speed').oninput = speed; speed();
+  state.len = 90;
+  document.getElementById('len-chips').addEventListener('click', lenLabel);
+  lenLabel();
 }
 
 state.token = loadToken();

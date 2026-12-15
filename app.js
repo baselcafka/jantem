@@ -1,4 +1,4 @@
-// جانتم · Jantem — phone-first editor front end.
+// جانتم · Jantem — phone-first auto editor.
 // Auth: OAuth implicit redirect (no popups). Upload: Drive resumable upload.
 const CLIENT_ID = '928720161032-suebu2r353m8ickd35l5pgokij4icoue.apps.googleusercontent.com';
 const REDIRECT = 'https://baselcafka.github.io/jantem/oauth.html';
@@ -10,13 +10,13 @@ const STATUS_FALLBACK = 'https://raw.githubusercontent.com/baselcafka/jantem/sta
 const TOKEN_KEY = 'jantem_token';
 
 const STEPS = [
-  ['download', 'تنزيل الفيديو · Download'],
-  ['audio', 'تنقية الصوت · Audio'],
-  ['transcript', 'فهم الكلام · Transcribe'],
-  ['cuts', 'القص · Cut'],
-  ['render', 'المونتاج والترجمة · Render'],
-  ['upload', 'رفع الناتج · Upload'],
-  ['done', 'خلص · Done'],
+  ['download', 'تنزيل الفيديو', 'Download'],
+  ['audio', 'تنقية الصوت', 'Audio'],
+  ['transcript', 'فهم الكلام', 'Transcribe'],
+  ['cuts', 'القص', 'Cut'],
+  ['render', 'المونتاج والترجمة', 'Render'],
+  ['upload', 'رفع الناتج', 'Upload'],
+  ['done', 'خلص', 'Done'],
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -29,17 +29,10 @@ const state = {
 /* ---------------- auth ---------------- */
 function loadToken() {
   try {
-    const raw = sessionStorage.getItem(TOKEN_KEY);
-    if (!raw) return null;
-    const j = JSON.parse(raw);
+    const j = JSON.parse(sessionStorage.getItem(TOKEN_KEY) || 'null');
     if (j && j.token && j.exp > Date.now() + 60000) return j.token;
   } catch (e) { /* ignore */ }
   return null;
-}
-function saveToken(token, expiresIn) {
-  sessionStorage.setItem(TOKEN_KEY, JSON.stringify({
-    token, exp: Date.now() + (Number(expiresIn) || 3600) * 1000,
-  }));
 }
 function clearToken() {
   state.token = null;
@@ -56,11 +49,11 @@ function connectUrl() {
 }
 function paintAuth() {
   const on = !!state.token;
-  $('add-ar').textContent = on ? 'اختار فيديو من موبايلك' : 'اربط درايف الأول';
-  $('add-en').textContent = on ? 'Choose a video' : 'Connect Google Drive';
+  $('add-ar').textContent = on ? 'ارفع فيديو' : 'اربط درايف';
+  $('add-en').textContent = on ? 'Upload a video' : 'Connect Drive';
   $('auth-hint').textContent = on
-    ? 'متوصل بدرايف ✓ الفيديو بيروح فولدر «جانتم - داخل» والناتج بيرجع في «جانتم - خارج».'
-    : 'مرة واحدة بس: توصل درايف بتاعك، وبعدها الرفع بيشتغل بضغطة.';
+    ? 'بيقص السكوت، بينضّف الصوت، ويحط ترجمة عربي — كله لوحده.'
+    : 'مرة واحدة بس: توصل درايف، وبعدها كل رفعة بتشتغل لوحدها.';
   const f = $('file');
   f.disabled = !on;
   f.style.pointerEvents = on ? 'auto' : 'none';
@@ -86,18 +79,17 @@ function options() {
   };
 }
 
-/* ---------------- ui helpers ---------------- */
-function pill(s) {
-  const map = {
-    idle: ['idle', 'مستني فيديو · Idle'],
-    processing: ['run', 'شغال · Working'],
-    done: ['done', 'خلص · Done'],
-    error: ['error', 'فيه مشكلة · Error'],
-  };
-  const [cls, label] = map[s] || map.idle;
-  const p = $('state');
-  p.className = 'pill ' + cls;
-  p.textContent = label;
+/* ---------------- ui ---------------- */
+const PILL = {
+  idle: ['idle', 'جاهز · Ready'],
+  processing: ['run', 'شغال · Working'],
+  done: ['done', 'خلص · Done'],
+  error: ['error', 'مشكلة · Error'],
+};
+function setPill(el, txtEl, s) {
+  const [cls, label] = PILL[s] || PILL.idle;
+  el.className = 'live ' + cls;
+  txtEl.textContent = label;
 }
 function ago(ts) {
   if (!ts) return '';
@@ -109,61 +101,58 @@ function ago(ts) {
 }
 function mmss(secs) {
   const m = Math.floor(secs / 60);
-  const s = secs % 60;
-  return `${m}:${String(s).padStart(2, '0')}`;
+  return `${m}:${String(secs % 60).padStart(2, '0')}`;
 }
 function renderSteps(job) {
   const idx = STEPS.findIndex(([k]) => k === (job.stage || ''));
-  $('steps').innerHTML = STEPS.map(([k, label], i) => {
-    let cls = '';
-    if (job.state === 'done') cls = 'done';
-    else if (idx >= 0 && i < idx) cls = 'done';
-    else if (idx >= 0 && i === idx) cls = 'on';
-    return `<li class="${cls}"><span class="dot"></span>${label}</li>`;
+  $('steps').innerHTML = STEPS.map(([k, ar, en], i) => {
+    let cls = 'step';
+    if (job.state === 'done' || (idx >= 0 && i < idx)) cls += ' done';
+    else if (idx >= 0 && i === idx) cls += ' on';
+    const mark = cls.includes('done') ? '✓' : String(i + 1);
+    return `<div class="${cls}"><span class="n">${mark}</span>` +
+           `<span>${ar}<span class="en">${en}</span></span></div>`;
   }).join('');
-  const pct = job.state === 'done' ? 100 : idx >= 0 ? Math.round((idx / (STEPS.length - 1)) * 100) : 0;
-  $('bar-fill').style.width = pct + '%';
 }
-function thumbUrl(files) {
-  const t = (files || []).find((f) => f.kind === 'thumb');
-  const v = (files || []).find((f) => f.kind === 'video');
-  const id = (t || v || {}).id;
-  return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w400` : '';
+function statChips(entry) {
+  const out = [];
+  const c = entry.cuts || {};
+  if (c.removed_seconds) out.push(`<span class="stat">اتشال <b>${Math.round(c.removed_seconds)}</b>ث</span>`);
+  if (entry.captions) out.push(`<span class="stat">ترجمة <b>${entry.captions}</b></span>`);
+  if (entry.elapsed) out.push(`<span class="stat"><b>${Math.round(entry.elapsed)}</b>ث معالجة</span>`);
+  if (entry.frame) out.push(`<span class="stat"><b>${entry.frame.width}×${entry.frame.height}</b></span>`);
+  return out.length ? `<div class="stats">${out.join('')}</div>` : '';
 }
 function resultHtml(entry) {
   const v = (entry.files || []).find((f) => f.kind === 'video');
   const t = (entry.files || []).find((f) => f.kind === 'thumb');
-  const img = thumbUrl(entry.files);
-  const stats = [];
-  const c = entry.cuts || {};
-  if (c.removed_seconds) stats.push(`<span class="stat">اتشال <b>${Math.round(c.removed_seconds)}</b> ث</span>`);
-  if (entry.captions) stats.push(`<span class="stat">ترجمة <b>${entry.captions}</b></span>`);
-  if (entry.elapsed) stats.push(`<span class="stat">معالجة <b>${Math.round(entry.elapsed)}</b> ث</span>`);
-  if (entry.frame) stats.push(`<span class="stat"><b>${entry.frame.width}×${entry.frame.height}</b></span>`);
-  const links = [];
-  if (v) links.push(`<a href="https://drive.google.com/file/d/${v.id}/view" target="_blank" rel="noopener">افتح الفيديو · Open video</a>`);
-  if (t) links.push(`<a href="https://drive.google.com/file/d/${t.id}/view" target="_blank" rel="noopener">الثمبنيل · Thumbnail</a>`);
+  if (!v) return '';
+  const img = `https://drive.google.com/thumbnail?id=${(t || v).id}&sz=w800`;
+  const dl = `https://drive.google.com/uc?export=download&id=${v.id}`;
   return `
-    <div class="rescard">
-      ${img ? `<img src="${img}" alt="" loading="lazy">` : ''}
-      <div class="meta">
-        <b>جاهز · Ready</b>
-        <span class="muted">${ago(entry.finished)}</span>
-        <span>${links.join(' · ')}</span>
-      </div>
+    <div class="preview">
+      <img src="${img}" alt="آخر فريم من الفيديو" loading="lazy">
+      <span class="badge">جاهز · Ready</span>
     </div>
-    ${stats.length ? `<div class="stats">${stats.join('')}</div>` : ''}`;
+    <a class="dl" href="${dl}" target="_blank" rel="noopener">⤓ حمّل الفيديو · Download</a>
+    <div class="sub-links">
+      <a href="https://drive.google.com/file/d/${v.id}/view" target="_blank" rel="noopener">شوفه في درايف</a>
+      ${t ? `<a href="https://drive.google.com/file/d/${t.id}/view" target="_blank" rel="noopener">الثمبنيل</a>` : ''}
+    </div>
+    ${statChips(entry)}
+    <p class="hint">${ago(entry.finished)}</p>`;
+}
+function emptyHtml() {
+  return `<div class="empty">
+    <div class="e-ico">🎬</div>
+    <b>لسه مفيش فيديو</b>
+    <small>اضغط «ارفع فيديو» فوق واختار فيديو من موبايلك.<br>No videos yet — tap Upload and pick one.</small>
+  </div>`;
 }
 function renderResult(job) {
   const box = $('result');
   const entry = job.last || (job.state === 'done' && job.files ? job : null);
-  if (!entry || !(entry.files || []).length) {
-    box.className = 'result empty';
-    box.textContent = 'لسه مفيش فيديو خلص · Nothing yet.';
-  } else {
-    box.className = 'result';
-    box.innerHTML = resultHtml(entry);
-  }
+  box.innerHTML = entry && (entry.files || []).length ? resultHtml(entry) : emptyHtml();
   const past = (job.history || []).filter((h) => h && h.finished &&
     !(entry && h.finished === entry.finished));
   const card = $('history-card');
@@ -182,7 +171,9 @@ function renderResult(job) {
 }
 function renderJob(job) {
   state.job = job;
-  pill(job.state);
+  setPill($('state'), $('state-txt'), job.state);
+  setPill($('live'), $('live-txt'), job.state);
+  $('job-card').hidden = !job.state || job.state === 'idle';
   $('job-name').textContent = job.name || '';
   renderSteps(job);
   let note = '';
@@ -195,10 +186,9 @@ function renderJob(job) {
 }
 function tick() {
   const job = state.job;
-  if (!job || !job.started) { $('elapsed').textContent = ''; return; }
-  if (job.state !== 'processing') { $('elapsed').textContent = ''; return; }
-  const secs = Math.max(0, Math.floor(Date.now() / 1000 - job.started));
-  $('elapsed').textContent = mmss(secs);
+  const el = $('elapsed');
+  if (!job || !job.started || job.state !== 'processing') { el.textContent = ''; return; }
+  el.textContent = mmss(Math.max(0, Math.floor(Date.now() / 1000 - job.started)));
 }
 
 /* ---------------- status ---------------- */
@@ -218,11 +208,8 @@ async function driveStatus(token) {
 async function refresh() {
   let job = null;
   if (state.token) {
-    try {
-      job = await driveStatus(state.token);
-    } catch (e) {
-      if (e && e.message === 'token') clearToken();
-    }
+    try { job = await driveStatus(state.token); }
+    catch (e) { if (e && e.message === 'token') clearToken(); }
   }
   if (!job) {
     try {
@@ -235,8 +222,6 @@ async function refresh() {
 
 /* ---------------- upload ---------------- */
 async function uploadFile(file, token, opts) {
-  // Drive caps appProperties at 124 bytes (key + value), so the options ride in
-  // the file description instead; appProperties only carries the short state.
   const meta = {
     name: file.name, parents: [INBOX],
     description: 'jantem:' + JSON.stringify(opts),
@@ -250,6 +235,7 @@ async function uploadFile(file, token, opts) {
   if (init.status === 401) throw new Error('token');
   if (!init.ok) throw new Error('init ' + init.status);
   const location = init.headers.get('Location');
+  if (!location) throw new Error('no-session');
   const chunk = 8 * 1024 * 1024;
   let sent = 0;
   while (sent < file.size) {
@@ -262,7 +248,9 @@ async function uploadFile(file, token, opts) {
     if (res.status === 401) throw new Error('token');
     if (!res.ok && res.status !== 308) throw new Error('chunk ' + res.status);
     sent = end;
-    $('up-fill').style.width = Math.round((sent / file.size) * 100) + '%';
+    const pct = Math.round((sent / file.size) * 100);
+    $('up-fill').style.width = pct + '%';
+    $('up-pct').textContent = pct + '%';
   }
   return true;
 }
@@ -273,19 +261,21 @@ async function onPick(ev) {
   if (!state.token) { paintAuth(); return; }
   state.busy = true;
   $('add').disabled = true;
-  $('up-progress').classList.remove('hidden');
+  $('up-wrap').classList.remove('hidden');
+  $('up-name').textContent = file.name;
+  $('up-pct').textContent = '0%';
   $('up-fill').style.width = '0%';
-  $('up-note').textContent = 'بيرفع · Uploading…';
+  $('up-note').textContent = '';
   try {
     await uploadFile(file, state.token, options());
-    $('up-note').textContent = 'اترفع ✓ المعالجة بتبدأ في خلال دقايق · Uploaded, processing starts shortly.';
+    $('up-note').textContent = 'اترفع ✓ المعالجة بتبدأ لوحدها · Uploaded, processing starts on its own.';
     setTimeout(refresh, 2500);
   } catch (e) {
     if (e && e.message === 'token') {
       clearToken();
       $('up-note').textContent = 'الجلسة خلصت، اربط درايف تاني · Session expired, reconnect.';
     } else {
-      $('up-note').textContent = 'الرفع مكملش · Upload failed. جرب تاني، أو ارفع الفيديو من تطبيق درايف في فولدر «جانتم - داخل».';
+      $('up-note').textContent = 'الرفع مكملش · Upload failed. جرب تاني، أو ارفعه من تطبيق درايف في «جانتم - داخل».';
     }
   } finally {
     state.busy = false;
@@ -295,13 +285,13 @@ async function onPick(ev) {
 }
 
 /* ---------------- wiring ---------------- */
-function seg(id, attr, key, cast) {
+function seg(id, attr, key) {
   const box = $(id);
   if (!box) return;
   box.addEventListener('click', (e) => {
     const b = e.target.closest(`[data-${attr}]`);
     if (!b) return;
-    state[key] = cast ? cast(b.dataset[attr]) : b.dataset[attr];
+    state[key] = b.dataset[attr];
     box.querySelectorAll(`[data-${attr}]`).forEach((x) => x.classList.toggle('on', x === b));
   });
   const first = box.querySelector(`[data-${attr}]`);
@@ -310,14 +300,14 @@ function seg(id, attr, key, cast) {
 
 function wire() {
   $('add').addEventListener('click', () => {
-    if (!state.token) { location.href = connectUrl(); }
+    if (!state.token) location.href = connectUrl();
   });
   $('file').onchange = onPick;
   $('refresh').onclick = refresh;
   $('opts-toggle').onclick = () => {
     const o = $('opts');
-    o.classList.toggle('hidden');
-    $('opts-arrow').textContent = o.classList.contains('hidden') ? '▾' : '▴';
+    const hidden = o.classList.toggle('hidden');
+    $('opts-arrow').classList.toggle('up', !hidden);
   };
   seg('palette-chips', 'palette', 'palette');
   seg('style-chips', 'style', 'style');
@@ -326,17 +316,16 @@ function wire() {
   seg('cut-chips', 'cut', 'cut');
   seg('quality-chips', 'quality', 'quality');
   seg('audio-chips', 'audio', 'audio');
-  $('o-grade').oninput = () => {
+  const grade = () => {
     const v = Number($('o-grade').value);
-    $('grade-val').textContent = v < 20 ? 'من غير تعديل · Off'
-      : v < 45 ? 'خفيف · Light' : v < 75 ? 'متوسط · Balanced' : 'قوي · Strong';
+    $('grade-val').textContent = v < 20 ? 'Off' : v < 45 ? 'Light' : v < 75 ? 'Balanced' : 'Strong';
   };
-  $('o-grade').oninput();
-  $('o-speed').oninput = () => {
+  $('o-grade').oninput = grade; grade();
+  const speed = () => {
     state.speed = Number($('o-speed').value) / 100;
-    $('speed-val').textContent = state.speed === 1 ? 'عادي · 1.0×' : `${state.speed}×`;
+    $('speed-val').textContent = state.speed.toFixed(1) + '×';
   };
-  $('o-speed').oninput();
+  $('o-speed').oninput = speed; speed();
 }
 
 state.token = loadToken();

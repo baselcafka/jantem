@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>جانتم — ربط درايف</title>
+<link rel="stylesheet" href="styles.css"></head>
+<body>
+<main><section class="card">
+<h1>ربط درايف</h1>
+<p class="sub">لو شفت كود تحت، انسخه وابعته. لو مفيش كود، يبقى الربط محصلش.</p>
+<pre id="code" style="white-space:pre-wrap;word-break:break-all;color:#C9A227;font-size:14px"></pre>
+</section></main>
+<script>
+const p = new URLSearchParams(location.search);
+const c = p.get('code') || p.get('error') || 'NO_CODE';
+document.getElementById('code').textContent = c;
+</script>
+</body></html>

@@ -1,4 +1,4 @@
-const CACHE = 'jantem-v3';
+const CACHE = 'jantem-v4';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'icon.svg'];
 
 self.addEventListener('install', (e) => {
@@ -12,8 +12,10 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
+  const isDoc = e.request.mode === 'navigate' || url.pathname.endsWith('/') ||
+    url.pathname.endsWith('index.html');
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, isDoc ? { cache: 'no-store' } : undefined)
       .then((r) => {
         const copy = r.clone();
         caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {});

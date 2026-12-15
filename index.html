@@ -3,34 +3,78 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>جانتم</title>
+<title>جانتم — محرر فيديو تلقائي</title>
 <meta name="theme-color" content="#0B0908">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="styles.css">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
 <header class="top">
   <div class="brand"><span class="mark">ج</span><span class="name">جانتم</span></div>
-  <button id="install" class="ghost" hidden>ثبّت على الشاشة</button>
+  <button id="install" class="ghost" hidden>ثبّت</button>
 </header>
 
 <main>
   <section class="hero">
-    <h1>ارفع الفيديو، وخده متعدل</h1>
-    <p class="sub">تنقية صوت، قص السكوت والتكرار، جرادينج، ترجمة عربي، وثمبنيل. كله لوحده.</p>
-    <div class="actions">
-      <button id="add" class="primary">ضيف فيديو</button>
-      <a id="folder" class="secondary" href="#" target="_blank" rel="noopener">افتح فولدر داخل</a>
+    <h1>ارفع الفيديو وخده متعدل</h1>
+    <p class="sub">قص ذكي، تنقية صوت، ترجمة عربي، جرادينج، وثمبنيل. كله لوحده، وكله مجاني.</p>
+  </section>
+
+  <section class="card" id="upload-card">
+    <button id="add" class="primary big"><span class="plus">+</span> اختار فيديو من موبايلك</button>
+    <input id="file" type="file" accept="video/*" hidden>
+    <div id="up-progress" class="bar hidden"><div id="up-fill" class="fill"></div></div>
+    <div id="up-note" class="note"></div>
+
+    <button id="opts-toggle" class="linklike">الإعدادات <span id="opts-arrow">▾</span></button>
+
+    <div id="opts" class="opts hidden">
+      <div class="opt">
+        <label>القص الذكي <small>يشيل السكوت وتكرار الكلام</small></label>
+        <label class="switch"><input type="checkbox" id="o-cut" checked><span></span></label>
+      </div>
+      <div class="opt">
+        <label>تنقية الصوت <small>rnnoise + تسوية مستوى</small></label>
+        <label class="switch"><input type="checkbox" id="o-clean" checked><span></span></label>
+      </div>
+      <div class="opt">
+        <label>الترجمة العربي <small>محروقة على الفيديو</small></label>
+        <label class="switch"><input type="checkbox" id="o-captions" checked><span></span></label>
+      </div>
+      <div class="opt col">
+        <label>ألوان الترجمة</label>
+        <div class="chips" id="palette-chips">
+          <button class="chip" data-palette="brand"><i style="background:#C9A227"></i>أسود وكافي</button>
+          <button class="chip" data-palette="coffee"><i style="background:#6F4E37"></i>كافي</button>
+          <button class="chip" data-palette="midnight"><i style="background:#7FB2FF"></i>ليلي</button>
+          <button class="chip" data-palette="bold"><i style="background:#FFD84D"></i>قوي</button>
+          <button class="chip" data-palette="light"><i style="background:#F3EAE0"></i>فاتح</button>
+        </div>
+      </div>
+      <div class="opt col">
+        <label>شكل الترجمة</label>
+        <div class="chips" id="style-chips">
+          <button class="chip" data-style="clean">نظيف</button>
+          <button class="chip" data-style="bar">شريط</button>
+          <button class="chip" data-style="chip">شعار فوق</button>
+        </div>
+      </div>
+      <div class="opt col">
+        <label>الإضاءة واللون <small id="grade-val">متوسط</small></label>
+        <input type="range" id="o-grade" min="0" max="100" value="55">
+      </div>
+      <div class="opt col">
+        <label>كلام الثمبنيل <small>اللي هيتكتب على الصورة</small></label>
+        <input type="text" id="o-thumb" placeholder="مثال: الحكاية اللي مكنتش متوقعها" maxlength="60">
+      </div>
     </div>
   </section>
 
   <section class="card" id="job-card">
-    <div class="row">
-      <span class="label">الحالة</span>
-      <span id="state" class="pill idle">مستني فيديو</span>
-    </div>
+    <div class="row"><span class="label">الحالة</span><span id="state" class="pill idle">مستني فيديو</span></div>
     <div id="job-name" class="jobname"></div>
     <div class="bar"><div id="bar-fill" class="fill"></div></div>
     <ol class="steps" id="steps"></ol>
@@ -44,7 +88,7 @@
 
   <section class="card small">
     <div class="row"><span class="label">إزاي بيشتغل</span></div>
-    <p class="hint">الفيديو بترفعه في فولدر «جانتم - داخل» على درايف. الموقع بيشوفه لوحده في خلال دقايق، يعدله على جيت هاب، ويرجع الفيديو المتعدل في «جانتم - خارج». مفيش أي حاجة مدفوعة.</p>
+    <p class="hint">الفيديو بيروح فولدر «جانتم - داخل» على درايف بتاعك. الموقع بيشوفه لوحده، يعدله على جيت هاب، ويرجع الناتج في «جانتم - خارج». مفيش أي حاجة مدفوعة.</p>
   </section>
 </main>
 

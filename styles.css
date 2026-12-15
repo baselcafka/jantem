@@ -48,3 +48,34 @@ button,a.secondary{font-family:inherit;font-size:16px;border-radius:14px;padding
 .hint{margin:10px 0 0;color:var(--dim);font-size:14px;line-height:1.8}
 footer{text-align:center;color:#5e534c;font-size:12px;padding:20px 0 0}
 footer a{color:#5e534c}
+
+/* --- controls --- */
+.primary.big{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;
+  font-size:17px;padding:18px 18px;border-radius:16px;box-shadow:0 6px 18px rgba(201,162,39,.18)}
+.primary.big:disabled{opacity:.6}
+.plus{font-size:22px;line-height:1}
+.hidden{display:none !important}
+.linklike{background:none;border:none;color:var(--dim);font-family:inherit;font-size:14px;
+  padding:14px 0 2px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.opts{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;
+  border-bottom:1px solid rgba(255,255,255,.04)}
+.opt.col{display:block}
+.opt label{font-size:15px;display:block}
+.opt small{display:block;color:var(--dim);font-size:12px;margin-top:3px}
+.switch{position:relative;width:48px;height:28px;flex:none}
+.switch input{opacity:0;width:0;height:0}
+.switch span{position:absolute;inset:0;background:#2a2220;border-radius:99px;transition:.2s;cursor:pointer}
+.switch span:before{content:"";position:absolute;width:22px;height:22px;border-radius:50%;
+  background:#7d6f64;top:3px;right:3px;transition:.2s}
+.switch input:checked + span{background:var(--coffee)}
+.switch input:checked + span:before{background:var(--gold);transform:translateX(-20px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{background:#1b1614;border:1px solid var(--line);color:var(--cream);border-radius:11px;
+  padding:9px 12px;font-family:inherit;font-size:13px;display:flex;align-items:center;gap:7px;cursor:pointer}
+.chip i{width:12px;height:12px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.4)}
+.chip.on{border-color:var(--gold);background:#241d18;color:#fff}
+input[type=range]{width:100%;margin-top:14px;accent-color:var(--gold);background:transparent}
+input[type=text]{width:100%;margin-top:10px;background:#1b1614;border:1px solid var(--line);
+  color:var(--cream);border-radius:12px;padding:13px 14px;font-family:inherit;font-size:15px}
+input[type=text]:focus{outline:none;border-color:var(--gold)}

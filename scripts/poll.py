@@ -49,9 +49,11 @@ def mark(tok, file_id, props):
          {"Authorization": f"Bearer {tok}", "Content-Type": "application/json"})
 
 
-def dispatch(file_id, name):
-    body = json.dumps({"event_type": "jantem-job",
-                       "client_payload": {"file_id": file_id, "name": name}}).encode()
+def dispatch(file_id, name, options=None):
+    payload = {"file_id": file_id, "name": name}
+    if options:
+        payload["options"] = options
+    body = json.dumps({"event_type": "jantem-job", "client_payload": payload}).encode()
     http(f"https://api.github.com/repos/{ENGINE}/dispatches", "POST", body,
          {"Authorization": f"Bearer {GH}", "Accept": "application/vnd.github+json",
           "User-Agent": "jantem", "Content-Type": "application/json"})
@@ -69,7 +71,14 @@ def main():
             continue
         if state == "error":
             continue
-        dispatch(f["id"], f.get("name", ""))
+        opts = {}
+        raw = (f.get("appProperties") or {}).get("jantem_options")
+        if raw:
+            try:
+                opts = json.loads(raw)
+            except ValueError:
+                opts = {}
+        dispatch(f["id"], f.get("name", ""), opts)
         mark(tok, f["id"], {"jantem_state": "queued"})
         queued += 1
     print(f"inbox_files={len(files)} dispatched={queued}")

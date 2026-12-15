@@ -38,7 +38,7 @@ def access_token():
 
 def list_inbox(tok):
     q = urllib.parse.quote(f"'{INBOX}' in parents and trashed = false")
-    fields = urllib.parse.quote("files(id,name,mimeType,size,createdTime,appProperties)")
+    fields = urllib.parse.quote("files(id,name,mimeType,size,createdTime,appProperties,description)")
     url = f"{API}/files?q={q}&fields={fields}&pageSize=50&orderBy=createdTime"
     return http(url, headers={"Authorization": f"Bearer {tok}"}).get("files", [])
 
@@ -49,10 +49,26 @@ def mark(tok, file_id, props):
          {"Authorization": f"Bearer {tok}", "Content-Type": "application/json"})
 
 
+def read_options(f):
+    """Options live in the file description ('jantem:{...}'); appProperties is
+    capped at 124 bytes so it only carries the state."""
+    raw = (f.get("description") or "").strip()
+    if raw.startswith("jantem:"):
+        try:
+            return json.loads(raw[len("jantem:"):])
+        except ValueError:
+            return {}
+    old = (f.get("appProperties") or {}).get("jantem_options")
+    if old:
+        try:
+            return json.loads(old)
+        except ValueError:
+            return {}
+    return {}
+
+
 def dispatch(file_id, name, options=None):
-    payload = {"file_id": file_id, "name": name}
-    if options:
-        payload["options"] = options
+    payload = {"file_id": file_id, "name": name, "options": options or {}}
     body = json.dumps({"event_type": "jantem-job", "client_payload": payload}).encode()
     http(f"https://api.github.com/repos/{ENGINE}/dispatches", "POST", body,
          {"Authorization": f"Bearer {GH}", "Accept": "application/vnd.github+json",
@@ -71,13 +87,7 @@ def main():
             continue
         if state == "error":
             continue
-        opts = {}
-        raw = (f.get("appProperties") or {}).get("jantem_options")
-        if raw:
-            try:
-                opts = json.loads(raw)
-            except ValueError:
-                opts = {}
+        opts = read_options(f)
         dispatch(f["id"], f.get("name", ""), opts)
         mark(tok, f["id"], {"jantem_state": "queued"})
         queued += 1

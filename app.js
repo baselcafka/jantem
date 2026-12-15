@@ -235,9 +235,12 @@ async function refresh() {
 
 /* ---------------- upload ---------------- */
 async function uploadFile(file, token, opts) {
+  // Drive caps appProperties at 124 bytes (key + value), so the options ride in
+  // the file description instead; appProperties only carries the short state.
   const meta = {
     name: file.name, parents: [INBOX],
-    appProperties: { jantem_options: JSON.stringify(opts), jantem_state: 'new' },
+    description: 'jantem:' + JSON.stringify(opts),
+    appProperties: { jantem_state: 'new' },
   };
   const init = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name', {
     method: 'POST',

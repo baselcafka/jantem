@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="styles.css?v=20">
+<link rel="stylesheet" href="styles.css?v=21">
 </head>
 <body>
 <div class="glow" aria-hidden="true"></div>
@@ -179,6 +179,14 @@
       <span id="elapsed" class="timer mono"></span>
     </div>
     <div id="job-name" class="jobname"></div>
+    <div class="stage">
+      <div class="stage-line">
+        <span id="stage-ar" class="stage-ar"></span>
+        <span id="stage-en" class="stage-en"></span>
+      </div>
+      <div class="rail seg-rail" id="stage-rail"></div>
+      <div class="stage-count mono" id="stage-count"></div>
+    </div>
     <div class="steps" id="steps"></div>
     <p id="job-note" class="note"></p>
   </section>
@@ -204,6 +212,6 @@
   </footer>
 </main>
 
-<script src="app.js?v=22" defer></script>
+<script src="app.js?v=23" defer></script>
 </body>
 </html>

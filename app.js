@@ -105,13 +105,15 @@ function mmss(secs) {
 }
 function renderSteps(job) {
   const idx = STEPS.findIndex(([k]) => k === (job.stage || ''));
-  $('steps').innerHTML = STEPS.map(([k, ar, en], i) => {
-    let cls = 'step';
-    if (job.state === 'done' || (idx >= 0 && i < idx)) cls += ' done';
-    else if (idx >= 0 && i === idx) cls += ' on';
-    const mark = cls.includes('done') ? '✓' : String(i + 1);
-    return `<div class="${cls}"><span class="n">${mark}</span>` +
-           `<span>${ar}<span class="en">${en}</span></span></div>`;
+  const done = job.state === 'done';
+  const cur = done ? STEPS.length - 1 : Math.max(0, idx);
+  $('stage-ar').textContent = done ? 'الفيديو جاهز' : STEPS[cur][1];
+  $('stage-en').textContent = done ? 'READY' : STEPS[cur][2].toUpperCase();
+  $('stage-count').textContent = done ? ''
+    : `الخطوة ${cur + 1} من ${STEPS.length} · step ${cur + 1} of ${STEPS.length}`;
+  $('stage-rail').innerHTML = STEPS.map((_, i) => {
+    const cls = done || i < cur ? 'done' : i === cur ? 'on' : '';
+    return `<i class="${cls}"></i>`;
   }).join('');
 }
 function statChips(entry) {

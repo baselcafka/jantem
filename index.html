@@ -69,14 +69,7 @@
           <span class="lbl"><b>قص ذكي</b><small>يشيل السكوت وتكرار الكلام · Smart cut</small></span>
           <span class="switch"><input type="checkbox" id="o-cut" checked><i></i></span>
         </label>
-        <div class="field">
-          <span class="fl">قوة القص <small>Cut strength</small></span>
-          <div class="seg" id="cut-chips">
-            <button data-cut="light">خفيف<small>Light</small></button>
-            <button data-cut="normal">متوسط<small>Balanced</small></button>
-            <button data-cut="strong">قوي<small>Aggressive</small></button>
-          </div>
-        </div>
+        
         <label class="row-line">
           <span class="lbl"><b>الكلام المحشو</b><small>امم ومم · Fillers</small></span>
           <span class="switch"><input type="checkbox" id="o-fillers"><i></i></span>
@@ -115,7 +108,15 @@
           <input type="text" id="o-thumb" placeholder="مثال: الحكاية اللي مكنتش متوقعها" maxlength="60">
           <p class="hint">ده نص بيتكتب على الصورة، مش صورة مولّدة · Text drawn on the frame, not a generated image.</p>
         </div>
-      </div>
+      
+        <div class="field">
+          <span class="fl">طول الناتج <small>Length</small><b id="len-val" class="fv">90s</b></span>
+          <div class="seg" id="len-chips">
+            <button data-len="30">30 ثانية<small>30s</small></button>
+            <button data-len="60">دقيقة<small>60s</small></button>
+            <button data-len="90" class="on">دقيقة ونص<small>90s</small></button>
+          </div>
+        </div></div>
 
     </div>
   </section>

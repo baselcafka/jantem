@@ -63,7 +63,7 @@ body{
 /* ---------- top bar ---------- */
 .topbar{
   position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;
-  gap:12px;padding:14px 0 12px;margin:0 0 6px;
+  gap:12px;padding:14px 16px 12px;margin:0 0 6px;
   background:linear-gradient(180deg,rgba(8,8,10,.94),rgba(8,8,10,.72));
   backdrop-filter:blur(12px);border-bottom:1px solid var(--line);
 }

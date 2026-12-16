@@ -1,8 +1,11 @@
 {
- "state": "processing",
- "stage": "upload",
+ "state": "done",
+ "stage": "done",
  "started": 1797440781,
- "updated": 1797440986,
+ "updated": 1797440994,
+ "finished": 1797440994,
+ "warning": null,
  "cuts": 9,
- "captions": 2700
+ "captions": 2700,
+ "elapsed": 213
 }

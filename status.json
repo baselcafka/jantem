@@ -1,6 +1,8 @@
 {
  "state": "processing",
- "stage": "process",
+ "stage": "upload",
  "started": 1797440781,
- "updated": 1797440786
+ "updated": 1797440986,
+ "cuts": 9,
+ "captions": 2700
 }
